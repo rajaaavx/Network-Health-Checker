@@ -17,7 +17,7 @@ def checker(ip_host):
     ip_host = ip_host.strip()
 
 
-    if platform.system().lower == "windows":
+    if platform.system().lower() == "windows":
         command = ["ping", "-n", "1", "-w", "2000", ip_host]  #khusus windows
     else:
         command = ["ping", "-c", "1", ip_host]   #buat linux ama macOS
@@ -40,7 +40,7 @@ def checker(ip_host):
 
     if hasil.returncode != 0:
         status = "DOWN"
-        latency = "None"
+        latency = None
     else:
         status = "UP"
 
@@ -53,11 +53,11 @@ def checker(ip_host):
 
         latency = float(match.group(1)) if match else None #kalo match ambil group 1
 
-        return{
-            "Host" : ip_host,
-            "Status" : status,
-            "Latency" : latency 
-        }
+    return{
+        "Host" : ip_host,
+        "Status" : status,
+        "Latency" : latency 
+    }
     
     
     
