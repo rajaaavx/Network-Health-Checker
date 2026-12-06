@@ -1,6 +1,6 @@
-import csv #laporan
-import platform 
-import re   #regex
+import csv
+import platform
+import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -8,109 +8,80 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPORT_FILE = BASE_DIR / "network_report.csv"
 
-def checker(ip_host):
-    print("Checking Connectivity...")
-
-    if not ip_host or not ip_host.strip():
-        raise ValueError("Host Cannot be empty!")
-
-    ip_host = ip_host.strip()
+# Windows prints "time=2ms" or "time<1ms"; Linux/macOS prints "time=2.34 ms"
+LATENCY_PATTERN = re.compile(r"time[=<]\s*(\d+(?:\.\d+)?)\s*ms", re.IGNORECASE)
 
 
+def build_ping_command(host):
+    """Return the ping command for the current OS (send 1 packet only)."""
     if platform.system().lower() == "windows":
-        command = ["ping", "-n", "1", "-w", "2000", ip_host]  #khusus windows
-    else:
-        command = ["ping", "-c", "1", ip_host]   #buat linux ama macOS
+        return ["ping", "-n", "1", "-w", "2000", host]
+    return ["ping", "-c", "1", host]
+
+
+def check_host(host):
+    """Ping a host once and return its status and latency."""
+    if not host or not host.strip():
+        raise ValueError("Host cannot be empty!")
+
+    host = host.strip()
 
     try:
-        hasil = subprocess.run(
-            command,
+        result = subprocess.run(
+            build_ping_command(host),
             capture_output=True,
             text=True,
-            timeout=5
+            timeout=5,
         )
     except (subprocess.TimeoutExpired, OSError):
-        return {
-            "host": ip_host,
-            "status": "DOWN",
-            "latency_ms": None
-        }
+        return {"host": host, "status": "DOWN", "latency_ms": None}
 
-    output = hasil.stdout + hasil.stderr #digabung soalnya ada yang di kiri atau ga di kanan hasil ping nya??
+    if result.returncode != 0:
+        return {"host": host, "status": "DOWN", "latency_ms": None}
 
-    if hasil.returncode != 0:
-        status = "DOWN"
-        latency = None
-    else:
-        status = "UP"
+    # some systems print part of the ping output to stderr
+    output = result.stdout + result.stderr
+    match = LATENCY_PATTERN.search(output)
+    latency = float(match.group(1)) if match else None
 
-        # cari latency pake regexc
-        match = re.search(
-            r"time[=<]\s*(\d+(?:\.\d+)?)\s*ms",
-            output,
-            re.IGNORECASE
-        )
+    return {"host": host, "status": "UP", "latency_ms": latency}
 
-        latency = float(match.group(1)) if match else None #kalo match ambil group 1
 
-    return{
-        "Host" : ip_host,
-        "Status" : status,
-        "Latency" : latency 
-    }
-    
-    
-    
-
-def save_report(hasil):
+def save_report(result):
     """Append a check result to a CSV report."""
-
     file_exists = REPORT_FILE.exists()
-    with REPORT_FILE.open(
-        "a",
-        newline="",
-        encoding="utf-8"
-    ) as file:
+
+    with REPORT_FILE.open("a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
             file,
-            fieldnames=[
-                "timestamp",
-                "host",
-                "status",
-                "latency_ms"
-            ]
+            fieldnames=["timestamp", "host", "status", "latency_ms"],
         )
+        # TODO (step 3): write the header if the file is new, then write the row
+
 
 def main():
-    print("=" *40)
+    print("=" * 40)
     print("       Network Health Checker")
-    print("=" *40)
+    print("=" * 40)
 
-    ip_host = input("Enter IP adders or Domain: ").strip()
+    host = input("Enter IP address or domain: ")
 
+    print("Checking connectivity...")
     try:
-        hasil = checker(ip_host)
-    except ValueError as err:       #error handling
+        result = check_host(host)
+    except ValueError as err:
         print(f"Error: {err}")
         return
 
+    latency = result["latency_ms"]
+
     print("\n--- CHECK RESULT ---")
-    print(f"Host    : {hasil['Host']}")
-    print(f"Status  : {hasil['Status']}")
+    print(f"Host    : {result['host']}")
+    print(f"Status  : {result['status']}")
+    print(f"Latency : {latency} ms" if latency is not None else "Latency : N/A")
 
-    Latency = hasil["Latency"]
-    print(
-        f"Latency: {Latency}" if Latency is not None
-        else "Latency: N/A"
-    )
-
-    save_report(hasil)
-
+    save_report(result)
 
 
 if __name__ == "__main__":
     main()
-    
-
-# a = input("input : ").strip()
-# print(a.strip())

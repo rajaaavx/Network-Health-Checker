@@ -21,7 +21,7 @@ connectivity and measuring network latency.
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.7+
 - A system with the `ping` command available
 
 ## Getting Started
