@@ -8,7 +8,6 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPORT_FILE = BASE_DIR / "network_report.csv"
 
-# Windows prints "time=2ms" or "time<1ms"; Linux/macOS prints "time=2.34 ms"
 LATENCY_PATTERN = re.compile(r"time[=<]\s*(\d+(?:\.\d+)?)\s*ms", re.IGNORECASE)
 
 
@@ -49,14 +48,17 @@ def check_host(host):
 
 def save_report(result):
     """Append a check result to a CSV report."""
-    file_exists = REPORT_FILE.exists()
 
     with REPORT_FILE.open("a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
             file,
             fieldnames=["timestamp", "host", "status", "latency_ms"],
         )
-        # TODO (step 3): write the header if the file is new, then write the row
+        if file.tell() == 0:
+            writer.writeheader()
+        writer.writerow({
+            "timestamp": datetime.now().isoformat(timespec="seconds"), **result
+        })
 
 
 def main():
