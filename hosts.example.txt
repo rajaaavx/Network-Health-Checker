@@ -1,0 +1,4 @@
+# one host per line, lines starting with # are ignored
+127.0.0.1
+example.com
+8.8.8.8
