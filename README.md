@@ -1,6 +1,10 @@
 
 # Network Health Checker
 
+[![tests](https://github.com/rajaaavx/Network-Health-Checker/actions/workflows/tests.yml/badge.svg)](https://github.com/rajaaavx/Network-Health-Checker/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.7%2B-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A lightweight Python CLI tool for checking host
 connectivity and measuring network latency.
 
