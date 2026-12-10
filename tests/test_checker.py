@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch, Mock
 
-from src.checker import check_host
+from src.checker import build_ping_command, check_host
 
 
 class TestNetworkHealthChecker(unittest.TestCase):
@@ -38,6 +38,16 @@ class TestNetworkHealthChecker(unittest.TestCase):
 
         self.assertEqual(result["status"], "DOWN")
         self.assertIsNone(result["latency_ms"])
+
+    @patch("src.checker.platform.system", return_value="Windows")
+    def test_ping_command_windows(self, mock_system):
+        self.assertEqual(
+            build_ping_command("a.com"), ["ping", "-n", "1", "-w", "2000", "a.com"]
+        )
+
+    @patch("src.checker.platform.system", return_value="Linux")
+    def test_ping_command_unix(self, mock_system):
+        self.assertEqual(build_ping_command("a.com"), ["ping", "-c", "1", "a.com"])
 
 
 if __name__ == "__main__":
