@@ -1,8 +1,11 @@
 
+import csv
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch, Mock
 
-from src.checker import build_ping_command, check_host
+from src.checker import build_ping_command, check_host, save_report
 
 
 class TestNetworkHealthChecker(unittest.TestCase):
@@ -48,6 +51,19 @@ class TestNetworkHealthChecker(unittest.TestCase):
     @patch("src.checker.platform.system", return_value="Linux")
     def test_ping_command_unix(self, mock_system):
         self.assertEqual(build_ping_command("a.com"), ["ping", "-c", "1", "a.com"])
+
+    def test_save_report_writes_header_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "report.csv"
+            with patch("src.checker.REPORT_FILE", report):
+                save_report({"host": "a.com", "status": "UP", "latency_ms": 1.0})
+                save_report({"host": "b.com", "status": "DOWN", "latency_ms": None})
+
+            with report.open(encoding="utf-8") as file:
+                rows = list(csv.DictReader(file))
+
+        self.assertEqual([r["host"] for r in rows], ["a.com", "b.com"])
+        self.assertEqual(rows[1]["latency_ms"], "")
 
 
 if __name__ == "__main__":
