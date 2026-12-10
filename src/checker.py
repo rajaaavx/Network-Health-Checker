@@ -83,6 +83,7 @@ def main():
     print(f"Latency : {latency} ms" if latency is not None else "Latency : N/A")
 
     save_report(result)
+    print(f"\nReport saved to: {REPORT_FILE.name}")
 
 
 if __name__ == "__main__":
