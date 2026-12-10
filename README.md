@@ -9,6 +9,7 @@ connectivity and measuring network latency.
 - Check connectivity to an IP address or domain
 - Display host status (UP/DOWN)
 - Extract latency from ping output when available
+- Check many hosts in one run from a hosts file
 - Save check results to a CSV report
 - Include basic unit tests
 
@@ -43,6 +44,10 @@ Run the application:
 
     python src/checker.py
 
+Check many hosts at once (one host per line, `#` for comments):
+
+    python -m src.automation hosts.example.txt
+
 ## Testing
 
 Run the unit tests:
@@ -74,7 +79,6 @@ Run the unit tests:
 
 ## Future Improvements
 
-- Check multiple hosts in one run
 - Add packet loss statistics
 - Generate latency charts
 - Build a Streamlit dashboard
